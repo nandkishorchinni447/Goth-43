@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brain Reactor - ULTIMATE EDITION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --theme-level: 0;
+  --darkness: 0;
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-tertiary: #1a1a1e;
+  --accent-base: #0F6292;
+  --accent-glow: #16FF00;
+  --accent-core: #FFED00;
+  --accent-pulse: #00D4FF;
+  --success: linear-gradient(45deg, #16FF00, #88FF00, #FFED00);
+  --error: linear-gradient(45deg, #FF0080, #FF1BC1, #FFED00);
+  --neon-glow-1: 0 0 20px rgba(22, 255, 0, 0.6);
+  --neon-glow-2: 0 0 40px rgba(22, 255, 0, 0.4);
+  --neon-glow-3: 0 0 60px rgba(22, 255, 0, 0.2);
+}
+
+[data-theme="1"] { --accent-glow: #FF0080; --accent-core: #00D4FF; }
+[data-theme="2"] { --accent-glow: #FFED00; --accent-core: #FF0080; }
+[data-theme="3"] { --accent-glow: #00D4FF; --accent-core: #16FF00; }
+
+* { box-sizing: border-box; }
+
+body { 
+  margin: 0; 
+  font-family: 'Arial Black', Arial, sans-serif; 
+  background: var(--bg-primary); 
+  color: white; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  min-height: 100vh; 
+  overflow: hidden;
+  font-weight: bold;
+  position: relative;
+  transition: all 0.8s ease;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(22,255,0,var(--darkness)) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255,237,0,var(--darkness)) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(0,212,255,var(--darkness)) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+  animation: reactorGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes reactorGlow {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.7; }
+}
+
+#comboDisplay {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: var(--neon-glow-1);
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.container { 
+  width: 90%; 
+  max-width: 500px; 
+  text-align: center; 
+  padding: 20px;
+  animation: fadeIn 0.5s ease-out;
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2 { 
+  text-shadow: var(--neon-glow-1); 
+  margin-bottom: 20px;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+/* Button styles remain same as before */
+button { 
+  position: relative; 
+  overflow: hidden;
+  padding: 15px 30px; 
+  margin: 10px; 
+  font-size: clamp(16px, 4vw, 18px); 
+  border: 2px solid transparent; 
+  border-radius: 15px; 
+  cursor: pointer; 
+  background: linear-gradient(145deg, var(--accent-base), #1a1a2e); 
+  color: white; 
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.320, 1);
+  box-shadow: 
+    inset 0 2px 0 rgba(255,255,255,0.1),
+    var(--neon-glow-1);
+  font-weight: bold;
+  min-height: 60px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    conic-gradient(from 0deg, transparent 0deg, var(--accent-glow) 90deg, transparent 180deg),
+    linear-gradient(45deg, var(--accent-pulse), var(--accent-core));
+  opacity: 0;
+  transition: opacity 0.4s;
+  filter: blur(10px);
+}
+
+button:hover::before { opacity: 1; }
+
+button:hover { 
+  background: linear-gradient(145deg, var(--accent-glow), var(--accent-core));
+  transform: translateY(-8px) rotateX(15deg) scale(1.08);
+  box-shadow: 
+    var(--neon-glow-3),
+    var(--neon-glow-2),
+    var(--neon-glow-1),
+    0 25px 50px rgba(0,0,0,0.8);
+  border-image: linear-gradient(45deg, var(--accent-glow), var(--accent-core)) 1;
+}
+
+.hidden { display: none; }
+
+.progress { 
+  height: 8px; 
+  background: #111; 
+  border-radius: 10px; 
+  margin: 20px 0; 
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.bar { 
+  height: 100%; 
+  width: 100%; 
+  background: linear-gradient(90deg, var(--accent-glow), var(--accent-pulse)); 
+  border-radius: 10px;
+  transition: width 0.05s linear;
+  box-shadow: var(--neon-glow-1);
+}
+
+.options { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 15px; 
+  margin-top: 20px; 
+}
+
+.option-btn { 
+  position: relative; 
+  overflow: hidden;
+  padding: 20px; 
+  border-radius: 15px; 
+  background: linear-gradient(145deg, var(--bg-secondary), #334155); 
+  cursor: pointer; 
+  font-size: clamp(20px, 6vw, 28px); 
+  border: 2px solid rgba(37, 99, 235, 0.3);
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: 
+    0 8px 25px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.option-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    conic-gradient(from 0deg, transparent 0deg, var(--accent-glow) 90deg, transparent 180deg);
+  opacity: 0;
+  transition: opacity 0.4s;
+  filter: blur(8px);
+}
+
+.option-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%; width: 0; height: 0;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s, height 0.4s;
+}
+
+.option-btn:active::after { width: 300px; height: 300px; }
+
+.option-btn:hover::before { opacity: 1; }
+
+.option-btn:hover { 
+  transform: translateY(-6px) scale(1.08) rotate(2deg);
+  background: linear-gradient(145deg, var(--bg-tertiary), #475569);
+  box-shadow: 
+    var(--neon-glow-2),
+    0 20px 40px rgba(0,0,0,0.6);
+  border-color: var(--accent-glow);
+}
+
+.option-btn.correct { 
+  background: var(--success);
+  animation: victoryPulse 1.2s infinite;
+  box-shadow: 
+    0 0 80px #16FF00,
+    inset 0 0 40px rgba(255,255,255,0.3);
+  transform: scale(1.1);
+}
+
+.option-btn.wrong { 
+  animation: wrongShake 0.6s ease-out;
+  background: var(--error);
+  box-shadow: 
+    0 0 80px #FF0080,
+    inset 0 0 40px rgba(255,255,255,0.2);
+}
+
+@keyframes victoryPulse {
+  0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+  50% { filter: hue-rotate(90deg) brightness(1.5); }
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10%, 30%, 50% { transform: translateX(-8px) rotate(-3deg); }
+  20%, 40% { transform: translateX(8px) rotate(3deg); }
+}
+
+.task { 
+  font-size: clamp(24px, 8vw, 36px); 
+  margin: 25px 0; 
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: var(--neon-glow-1);
+}
+
+#scoreDisplay {
+  font-size: 18px;
+  margin: 10px 0;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+#winnerScreen { 
+  font-size: clamp(22px, 6vw, 28px); 
+  margin-top: 15px;
+  animation: bounceIn 0.8s ease-out;
+}
+
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.8); }
+  60% { opacity: 1; transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+canvas { 
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  pointer-events: none; 
+  z-index: 10;
+}
+
+@media (max-width: 600px) {
+  .options { grid-template-columns: 1fr; gap: 12px; }
+  .container { width: 95%; padding: 15px; }
+  button { padding: 12px 20px; min-height: 50px; }
+  .option-btn { padding: 18px; min-height: 70px; }
+}
+</style>
+</head>
+<body>
+<div id="comboDisplay">COMBO x1</div>
+
+<div class="container" id="homeScreen">
+  <h1>🧠 Brain Reactor</h1>
+  <button id="soloBtn">Solo</button>
+  <button id="friendBtn">Friend Mode</button>
+</div>
+
+<div class="container hidden" id="gameScreen">
+  <h2 id="playerLabel">Player 1</h2>
+  <div id="scoreDisplay">Score: 0 Accuracy: 100%</div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="task" id="taskText"></div>
+  <div class="options" id="optionsBox">
+    <button class="option-btn" id="opt1"></button>
+    <button class="option-btn" id="opt2"></button>
+    <button class="option-btn" id="opt3"></button>
+    <button class="option-btn" id="opt4"></button>
+  </div>
+</div>
+
+<div class="container hidden" id="winnerScreen">
+  <div id="winnerText"></div>
+  <button id="playAgainBtn">Play Friend Mode Again</button>
+  <button id="homeBtn">Home</button>
+</div>
+
+<canvas id="particleCanvas"></canvas>
+
+<script>
+// === NEW STATE VARS ===
+let comboStreak = 0;
+let currentDifficulty = 0;
+let currentTheme = 0;
+let themeRounds = 0;
+let darknessLevel = 0;
+
+// === DOM ===
+const comboDisplay = document.getElementById('comboDisplay');
+const homeScreen = document.getElementById('homeScreen');
+const gameScreen = document.getElementById('gameScreen');
+const winnerScreen = document.getElementById('winnerScreen');
+const playerLabel = document.getElementById('playerLabel');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const taskText = document.getElementById('taskText');
+const optionsBox = document.getElementById('optionsBox');
+const optBtns = [document.getElementById('opt1'), document.getElementById('opt2'), document.getElementById('opt3'), document.getElementById('opt4')];
+const winnerText = document.getElementById('winnerText');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const homeBtn = document.getElementById('homeBtn');
+const progressBar = document.getElementById('progressBar');
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+const body = document.body;
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// === CORE GAME STATE ===
+let mode = null; 
+let currentTask = 0;
+let score = 0;
+let correct = 0;
+let total = 0;
+let taskStart;
+let timer;
+let playerIndex = 0;
+let playerScores = [0,0];
+let playerAccuracies = [0,0];
+let playerTimes = [0,0];
+const totalFriendTasks = 7;
+let tasks = [];
+
+// === ENHANCED TASK GENERATOR ===
+function generateTask() {
+  const timers = [4000, 3500, 3000, 2800, 2600, 2400, 2200]; // Progressive difficulty
+  const baseTimer = timers[Math.min(currentDifficulty, timers.length-1)] || 2000;
+  
+  const type = Math.floor(Math.random()*3); 
+  if(type==0){
+    // Math gets harder with difficulty
+    const maxNum = Math.min(9 + Math.floor(currentDifficulty/2), 15);
+    const a = Math.floor(Math.random()*maxNum)+1;
+    const b = Math.floor(Math.random()*maxNum)+1;
+    return {q:`${a} + ${b}`, answer:a+b, timer:baseTimer};
+  } else if(type==1){
+    const colors=["RED","BLUE","GREEN","PURPLE","ORANGE"];
+    const text=colors[Math.floor(Math.random()*colors.length)];
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    return {q:`<span style="color:${color.toLowerCase()}">${text}</span><br>Match? YES/NO`, answer:(text===color)?"YES":"NO", timer:baseTimer};
+  } else {
+    const arrows=["⬆️","⬇️","⬅️","➡️"];
+    const correct=arrows[Math.floor(Math.random()*4)];
+    return {q:`Tap ${correct}`, answer:correct, timer:baseTimer};
+  }
+}
+
+// === COMBO & THEME SYSTEM ===
+function updateCombo(correctAnswer) {
+  if(correctAnswer) {
+    comboStreak++;
+    themeRounds++;
+  } else {
+    comboStreak = 0;
+    themeRounds = 0;
+  }
+  
+  // Theme switch every 4 rounds
+  if(themeRounds >= 4) {
+    currentTheme = (currentTheme + 1) % 4;
+    body.setAttribute('data-theme', currentTheme);
+    themeRounds = 0;
+  }
+  
+  // Darker colors every 4 rounds passed
+  darknessLevel = Math.min(Math.floor(comboStreak / 4), 8) / 10;
+  document.documentElement.style.setProperty('--darkness', darknessLevel);
+  
+  // Update display
+  comboDisplay.textContent = `COMBO x${Math.max(1, comboStreak)}`;
+  comboDisplay.style.opacity = comboStreak > 0 ? '1' : '0';
+  
+  // Score multiplier
+  return Math.max(1, Math.floor(comboStreak / 3) + 1);
+}
+
+// === EVENT HANDLERS ===
+document.getElementById('soloBtn').onclick = ()=>{mode="solo"; startSolo();};
+document.getElementById('friendBtn').onclick = ()=>{mode="friend"; startFriendMode();};
+homeBtn.onclick = ()=>{resetGameState(); winnerScreen.classList.add('hidden'); homeScreen.classList.remove('hidden');};
+playAgainBtn.onclick = ()=>{resetGameState(); winnerScreen.classList.add('hidden'); startFriendMode();};
+
+function resetGameState() {
+  comboStreak = 0; currentDifficulty = 0; currentTheme = 0; themeRounds = 0; darknessLevel = 0;
+  document.documentElement.style.setProperty('--darkness', '0');
+  body.setAttribute('data-theme', '0');
+  comboDisplay.style.opacity = '0';
+}
+
+// === SOLO MODE ===
+function startSolo() {
+  homeScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  playerLabel.textContent="Solo Mode";
+  resetSolo();
+  nextTask();
+}
+
+function resetSolo(){
+  score=0; correct=0; total=0; currentTask=0; comboStreak=0;
+  tasks=[]; currentDifficulty=0;
+}
+
+// === FRIEND MODE ===
+function startFriendMode() {
+  homeScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  playerIndex=0; playerScores=[0,0]; playerAccuracies=[0,0]; playerTimes=[0,0];
+  currentTask=0; score=0; correct=0; total=0; comboStreak=0; currentDifficulty=0;
+  tasks=[];
+  for(let i=0;i<totalFriendTasks;i++) tasks.push(generateTask());
+  playerLabel.textContent="Player 1"; 
+  nextTask();
+}
+
+// === TASK FLOW ===
+function nextTask(){
+  optBtns.forEach(b=>b.className="option-btn");
+
+  if(mode==="solo"){
+    if(currentTask>=tasks.length || currentTask%10===0) {
+      currentDifficulty = Math.min(Math.floor(currentTask/10), 6);
+      tasks.push(generateTask());
+    }
+  } else {
+    if(currentTask>=tasks.length){ nextFriend(); return; }
+  }
+
+  const t = tasks[currentTask];
+  taskText.innerHTML = t.q;
+
+  let optionsArr=[];
+  if(typeof t.answer==="number"){ 
+    optionsArr=[t.answer,t.answer+1,t.answer+2,t.answer-1]; 
+    optionsArr.sort(()=>Math.random()-0.5);
+  }
+  else if(t.answer==="YES"||t.answer==="NO"){ 
+    optionsArr=["YES","NO"].sort(()=>Math.random()-0.5);
+  }
+  else{ 
+    const arrows=["⬆️","⬇️","⬅️","➡️"]; 
+    optionsArr=arrows.sort(()=>Math.random()-0.5);
+  }
+
+  for(let i=0;i<optBtns.length;i++){
+    if(optionsArr[i]!==undefined){ 
+      optBtns[i].innerHTML=optionsArr[i]; 
+      optBtns[i].style.display="flex"; 
+      optBtns[i].onclick=()=>{ checkAnswer(optionsArr[i], t.answer); };
+    } else optBtns[i].style.display="none";
+  }
+  startTimer(t.timer || 3000);
+}
+
+// === TIMER ===
+function startTimer(timerLimit) {
+  clearInterval(timer);
+  taskStart=Date.now();
+  progressBar.style.width="100%";
+  timer=setInterval(()=>{
+    let p=1-(Date.now()-taskStart)/timerLimit;
+    progressBar.style.width=(p*100)+"%";
+    if(p<=0){ clearInterval(timer); wrongAnswer(); }
+  },20);
+}
+
+// === ENHANCED ANSWER CHECKING ===
+function checkAnswer(sel, ans){
+  clearInterval(timer);
+  const elapsed = Date.now()-taskStart;
+  const multiplier = updateCombo(sel==ans);
+  
+  if(sel==ans){
+    const points = 10 * multiplier;
+    score += points;
+    correct++; total++;
+    if(mode==="friend") playerTimes[playerIndex]+=elapsed;
+    
+    // Difficulty progression
+    if(mode==="solo") currentDifficulty = Math.min(Math.floor(total/5), 6);
+    
+    currentTask++; 
+    updateScoreDisplay(multiplier);
+    nextTask();
+  } else {
+    if(mode==="solo"){ endSolo(); } 
+    else { wrongAnswer(); } 
+  }
+}
+
+function wrongAnswer(){ 
+  updateCombo(false);
+  total++; currentTask++; updateScoreDisplay(1); nextTask(); 
+}
+
+function updateScoreDisplay(multiplier=1) {
+  scoreDisplay.textContent=`Score: ${score} Accuracy: ${Math.round(correct/Math.max(1,total)*100)}% x${multiplier}`;
+}
+
+// === SOLO END ===
+function endSolo(){
+  gameScreen.classList.add('hidden'); winnerScreen.classList.remove('hidden');
+  const acc=Math.round(correct/total*100);
+  const brainAge=Math.max(13,60-(acc/2)-(score/20)|0);
+  const maxCombo = Math.floor(comboStreak/3)+1;
+  winnerText.innerHTML=`Your Brain Age: ${brainAge} 🧠<br>Score: ${score}<br>Accuracy: ${acc}%<br>Max Combo: x${maxCombo}`;
+  createParticles(200);
+  setTimeout(()=>{ homeBtn.style.display="inline-block"; },3000);
+}
+
+// === FRIEND MODE (unchanged) ===
+function nextFriend(){
+  playerScores[playerIndex]=score;
+  playerAccuracies[playerIndex]=Math.round(correct/Math.max(1,total)*100);
+  if(playerIndex===0){
+    playerIndex=1; currentTask=0; score=0; correct=0; total=0; comboStreak=0;
+    tasks=[];
+    for(let i=0;i<totalFriendTasks;i++) tasks.push(generateTask());
+    playerLabel.textContent="Player 2"; 
+    taskText.innerHTML="Player 2 starts in 5 seconds..."; optionsBox.style.display="none";
+    let countdown=5;
+    const interval=setInterval(()=>{
+      taskText.innerHTML=`Player 2 starts in ${countdown}...`;
+      countdown--;
+      if(countdown<0){ clearInterval(interval); optionsBox.style.display="grid"; nextTask(); }
+    },1000);
+  } else { showFriendWinner(); }
+}
+
+function showFriendWinner(){
+  gameScreen.classList.add('hidden'); winnerScreen.classList.remove('hidden');
+  let winnerTxt="";
+  if(playerScores[0]>playerScores[1]) winnerTxt="Player 1 Wins!";
+  else if(playerScores[1]>playerScores[0]) winnerTxt="Player 2 Wins!";
+  else if(playerAccuracies[0]>playerAccuracies[1]) winnerTxt="Player 1 Wins!";
+  else if(playerAccuracies[1]>playerAccuracies[0]) winnerTxt="Player 2 Wins!";
+  else if(playerTimes[0]<playerTimes[1]) winnerTxt="Player 1 Wins!";
+  else if(playerTimes[1]<playerTimes[0]) winnerTxt="Player 2 Wins!";
+  else winnerTxt="It's a Draw!";
+  winnerText.textContent=winnerTxt;
+  createParticles(150);
+  setTimeout(()=>{ playAgainBtn.style.display="inline-block"; homeBtn.style.display="inline-block"; },3000);
+}
+
+// === PARTICLES ===
+let particles=[];
+function createParticles(count){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x:canvas.width/2,
+      y:canvas.height/2,
+      vx:(Math.random()-0.5)*8, 
+      vy:(Math.random()-0.5)*8,
+      size:Math.random()*5+2,
+      color:`hsl(${(currentTheme*90)%360},100%,50%)`
+    });
+  }
+  animateParticles();
+}
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.size*=0.98;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); 
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2); 
+    ctx.fill();
+    if(p.size<0.5 || p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height) 
+      particles.splice(i,1);
+  });
+  if(particles.length>0) requestAnimationFrame(animateParticles);
+}
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
